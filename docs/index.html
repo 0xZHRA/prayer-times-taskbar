@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer Times Taskbar: prayer times in your Windows taskbar</title>
+<meta name="description" content="A tiny, offline Windows widget that shows prayer times (Umm al-Qura) in the taskbar. 150 KB, no installer, open source.">
+<meta property="og:title" content="Prayer Times Taskbar">
+<meta property="og:description" content="Prayer times that live in your Windows taskbar. 150 KB · offline · open source.">
+<meta property="og:image" content="https://0xzhra.github.io/prayer-times-taskbar/images/hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e181b; --bg2: #1b282b; --card: rgba(255,255,255,.045); --line: rgba(255,255,255,.09);
+    --text: #eef2f2; --sub: #9fb0b1; --soft: #c9d6d6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--text); line-height: 1.6;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(140,190,185,.14), transparent 60%),
+                linear-gradient(160deg, var(--bg), var(--bg2));
+    min-height: 100vh;
+  }
+  [dir="rtl"] body, [dir="rtl"] { font-family: "Tajawal", "Segoe UI", sans-serif; }
+  .ar { font-family: "Tajawal", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .2px; }
+  .moon { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 #eef2f2; transform: rotate(-20deg); }
+  .navlinks { display: flex; gap: 8px; align-items: center; }
+  .pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--soft);
+    padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none;
+  }
+  .pill:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+
+  header { text-align: center; padding: 56px 0 36px; }
+  h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.1; margin: 0 0 10px; font-weight: 650; letter-spacing: -.5px; }
+  .sub-ar { font-family: "Tajawal", sans-serif; font-weight: 700; font-size: clamp(26px, 4vw, 40px); color: #dfe8e8; margin: 0 0 18px; }
+  .lead { color: var(--sub); font-size: 19px; max-width: 620px; margin: 0 auto 28px; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; background: #eef2f2; color: #0e181b; text-decoration: none;
+         padding: 14px 26px; border-radius: 12px; font-weight: 650; font-size: 17px; }
+  .cta:hover { background: #fff; }
+  .note { color: var(--sub); font-size: 13.5px; margin-top: 12px; }
+  .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 26px 0 0; }
+  .chip { border: 1px solid var(--line); background: var(--card); padding: 5px 13px; border-radius: 999px; font-size: 14px; color: var(--soft); }
+
+  .shot { margin: 40px 0 10px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 30px; margin: 0 0 8px; font-weight: 650; }
+  .sec-sub { color: var(--sub); margin: 0 0 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--sub); font-size: 15px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .stat b { display: block; font-size: 28px; font-weight: 650; }
+  .stat span { color: var(--sub); font-size: 14px; }
+
+  ol.steps { padding: 0; margin: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 60px; position: relative; }
+  [dir="rtl"] ol.steps li { padding: 16px 60px 16px 18px; }
+  ol.steps li::before { content: counter(s); position: absolute; inset-inline-start: 18px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
+                        background: #eef2f2; color: #0e181b; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  code { background: rgba(255,255,255,.08); padding: 2px 7px; border-radius: 6px; font-size: .92em; direction: ltr; unicode-bidi: embed; }
+  pre { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; overflow-x: auto; direction: ltr; text-align: left; }
+
+  footer { text-align: center; color: var(--sub); padding: 60px 0 40px; font-size: 14px; }
+  footer a { color: var(--soft); }
+
+  [data-lang="ar"] { display: none; }
+  html[lang="ar"] [data-lang="ar"] { display: revert; }
+  html[lang="ar"] [data-lang="en"] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><span class="moon"></span><span data-lang="en">Prayer Times Taskbar</span><span data-lang="ar">مواقيت الصلاة على شريط المهام</span></div>
+    <div class="navlinks">
+      <a class="pill" href="https://github.com/0xZHRA/prayer-times-taskbar">GitHub</a>
+      <button class="pill" id="lang" type="button">العربية</button>
+    </div>
+  </nav>
+
+  <header>
+    <h1>Prayer Times Taskbar</h1>
+    <p class="sub-ar">مواقيت الصلاة على شريط المهام</p>
+    <p class="lead" data-lang="en">Prayer times that live in your Windows taskbar. Clean Arabic, a countdown to the next prayer, and nothing else.</p>
+    <p class="lead" data-lang="ar">مواقيت الصلاة دائمًا أمامك في شريط مهام ويندوز. خط عربي أنيق، وعدّ تنازلي للصلاة القادمة، ولا شيء آخر.</p>
+    <a class="cta" href="https://github.com/0xZHRA/prayer-times-taskbar/releases/latest/download/PrayerTimesTaskbar.zip">
+      <span data-lang="en">⬇ Download for Windows</span><span data-lang="ar">⬇ تحميل لويندوز</span>
+    </a>
+    <div class="note" data-lang="en">Windows 10 & 11 · free & open source · no installer</div>
+    <div class="note" data-lang="ar">ويندوز 10 و 11 · مجاني ومفتوح المصدر · بدون تثبيت</div>
+    <div class="chips">
+      <span class="chip">150 KB</span>
+      <span class="chip" data-lang="en">Works offline</span><span class="chip" data-lang="ar">بدون إنترنت</span>
+      <span class="chip" data-lang="en">Umm al-Qura</span><span class="chip" data-lang="ar">تقويم أم القرى</span>
+      <span class="chip" data-lang="en">0.4% of one CPU core</span><span class="chip" data-lang="ar">0.4٪ من نواة واحدة</span>
+    </div>
+    <div class="shot"><img src="images/hero.png" alt="The widget on a Windows taskbar"></div>
+  </header>
+
+  <section>
+    <h2 data-lang="en">Small, quiet, always there</h2><h2 data-lang="ar">صغير، هادئ، ودائمًا أمامك</h2>
+    <p class="sec-sub" data-lang="en">It sits in the empty part of your taskbar. There's no window to manage and nothing on your desktop.</p>
+    <p class="sec-sub" data-lang="ar">يجلس في المساحة الفارغة من شريط المهام. لا نوافذ ولا شيء على سطح المكتب.</p>
+    <div class="grid">
+      <div class="card"><h3 data-lang="en">Countdown, then count-up</h3><h3 data-lang="ar">تنازلي ثم تصاعدي</h3>
+        <p data-lang="en">It counts down to the prayer. At the adhan it counts up for 30 minutes, then moves on.</p>
+        <p data-lang="ar">يعدّ تنازليًا حتى الصلاة، وعند الأذان يحسب الوقت المنقضي لمدة ٣٠ دقيقة ثم ينتقل للتالية.</p></div>
+      <div class="card"><h3 data-lang="en">1, 2 or 3 prayers</h3><h3 data-lang="ar">صلاة أو صلاتان أو ثلاث</h3>
+        <p data-lang="en">Fewer prayers means bigger text. You can show the previous prayer or only upcoming ones.</p>
+        <p data-lang="ar">كلما قلّ العدد كبر الخط، مع خيار إظهار الصلاة السابقة.</p></div>
+      <div class="card"><h3 data-lang="en">Accurate &amp; offline</h3><h3 data-lang="ar">دقيق وبدون إنترنت</h3>
+        <p data-lang="en">It uses the Umm al-Qura method behind Saudi Arabia's official calendar, calculated on your PC.</p>
+        <p data-lang="ar">طريقة أم القرى المعتمدة في التقويم الرسمي، والحساب على جهازك.</p></div>
+      <div class="card"><h3 data-lang="en">Stays out of the way</h3><h3 data-lang="ar">لا يزعجك</h3>
+        <p data-lang="en">It hides in fullscreen games and videos. Drag it anywhere along the taskbar.</p>
+        <p data-lang="ar">يختفي في الألعاب والفيديو بملء الشاشة، ويمكن سحبه لأي مكان في الشريط.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-lang="en">How the timer works</h2><h2 data-lang="ar">كيف يعمل المؤقت</h2>
+    <div class="shot"><img src="images/timer.png" alt="Countdown, count-up for 30 minutes, then next prayer"></div>
+  </section>
+
+  <section>
+    <h2 data-lang="en">Pick your size</h2><h2 data-lang="ar">اختر الحجم</h2>
+    <div class="shot"><img src="images/sizes.png" alt="One, two or three prayers"></div>
+  </section>
+
+  <section>
+    <h2 data-lang="en">Measured, not guessed</h2><h2 data-lang="ar">أرقام حقيقية</h2>
+    <p class="sec-sub" data-lang="en">Windows 11 · Intel Core i7-12700H · release build. <a href="https://github.com/0xZHRA/prayer-times-taskbar/blob/main/docs/PERFORMANCE.md">How we measured</a></p>
+    <p class="sec-sub" data-lang="ar">ويندوز 11 · معالج i7-12700H · النسخة النهائية. <a href="https://github.com/0xZHRA/prayer-times-taskbar/blob/main/docs/PERFORMANCE.md">طريقة القياس</a></p>
+    <div class="stats">
+      <div class="stat"><b>150 KB</b><span data-lang="en">one file, font included</span><span data-lang="ar">ملف واحد مع الخط</span></div>
+      <div class="stat"><b>~0.1 s</b><span data-lang="en">to start</span><span data-lang="ar">وقت التشغيل</span></div>
+      <div class="stat"><b>0.4%</b><span data-lang="en">of one CPU core</span><span data-lang="ar">من نواة واحدة</span></div>
+      <div class="stat"><b>~24 MB</b><span data-lang="en">memory</span><span data-lang="ar">ذاكرة</span></div>
+      <div class="stat"><b>0</b><span data-lang="en">network requests</span><span data-lang="ar">اتصالات بالإنترنت</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-lang="en">Install in 2 minutes</h2><h2 data-lang="ar">التثبيت في دقيقتين</h2>
+    <ol class="steps" data-lang="en">
+      <li>Download the zip, right-click it and choose <b>Extract All</b>.</li>
+      <li>Move <code>PrayerTimesTaskbar.exe</code> to a permanent folder and double-click it.</li>
+      <li>If you see <i>"Windows protected your PC"</i>, click <b>More info → Run anyway</b>. The app isn't code-signed yet, and the full source is public.</li>
+      <li>Right-click the widget → <b>التشغيل مع ويندوز</b> so it starts with Windows.</li>
+    </ol>
+    <ol class="steps" data-lang="ar">
+      <li>حمّل الملف المضغوط، واضغط عليه بالزر الأيمن ثم <b>Extract All</b>.</li>
+      <li>انقل <code>PrayerTimesTaskbar.exe</code> إلى مجلد دائم واضغط عليه مرتين.</li>
+      <li>إذا ظهرت رسالة <i>"Windows protected your PC"</i> اضغط <b>More info</b> ثم <b>Run anyway</b>. البرنامج غير موقّع رقميًا والكود كاملًا منشور.</li>
+      <li>اضغط على الويدجت بالزر الأيمن ثم <b>التشغيل مع ويندوز</b>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 data-lang="en">Open source</h2><h2 data-lang="ar">مفتوح المصدر</h2>
+    <p class="sec-sub" data-lang="en">One C# file, built with the compiler that already ships with Windows. Fork it, add your city, make it yours.</p>
+    <p class="sec-sub" data-lang="ar">ملف #C واحد يُبنى بالمترجم الموجود في ويندوز. انسخه، أضف مدينتك، وعدّله كما تحب.</p>
+<pre>git clone https://github.com/0xZHRA/prayer-times-taskbar
+cd prayer-times-taskbar
+build.bat</pre>
+  </section>
+
+  <footer>
+    <span data-lang="en">Made by <a href="https://github.com/0xZHRA">0xZHRA</a> · MIT License · Font: Tajawal (OFL) · Formulas: PrayTimes.org</span>
+    <span data-lang="ar">صنعه <a href="https://github.com/0xZHRA">0xZHRA</a> · رخصة MIT · الخط: تجوّل · المعادلات: PrayTimes.org</span>
+  </footer>
+</div>
+<script>
+  var html = document.documentElement, btn = document.getElementById('lang');
+  function set(l) {
+    html.lang = l; html.dir = l === 'ar' ? 'rtl' : 'ltr';
+    btn.textContent = l === 'ar' ? 'English' : 'العربية';
+    try { localStorage.setItem('ptt-lang', l); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem('ptt-lang'); } catch (e) {}
+  set(saved || ((navigator.language || '').indexOf('ar') === 0 ? 'ar' : 'en'));
+  btn.onclick = function () { set(html.lang === 'ar' ? 'en' : 'ar'); };
+</script>
+</body>
+</html>
