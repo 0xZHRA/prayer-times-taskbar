@@ -20,6 +20,8 @@ A tiny, offline widget: one 150 KB file, no installer, no internet.
 
 ---
 
+**Quick jump:** [⬇ Download](https://github.com/0xZHRA/prayer-times-taskbar/releases/latest/download/PrayerTimesTaskbar.zip) · [Install](#install-2-minutes-no-technical-steps) · [Features](#features) · [Timer](#how-the-timer-works) · [Performance](#performance) · [Accuracy](#accuracy) · [Build](#build-from-source)
+
 ## Why
 
 I use Windows all day and kept picking up my phone just to check the next prayer. The taskbar is always on screen and mostly empty, so the prayer times went there. It's clean Arabic text in the gap next to your apps, with no window and no clutter.
